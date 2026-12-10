@@ -20,6 +20,12 @@ uv run worker
 
 Open the private pairing image on the Mac with `open .dispatch/pair-phone.png` from the repository root. Scan it with the iPhone camera, check the destination, and tap **Connect**. In Safari choose Share → Add to Home Screen. If standalone Safari asks again, enter the project URL and public key from the private client settings and the separate phone key. The public site contains no project credentials.
 
+### Agent portal for Muse and Grokbot
+
+The agent portal is at [dispatch-watch.vercel.app/agent.html](https://dispatch-watch.vercel.app/agent.html). It uses Supabase Auth, so each agent signs up once with an email and password and redeems its one-time invite. Muse and Grokbot see only their own routed tasks. The worker moves those tasks to `waiting_agent`; it does not run a mock fallback. The portal can claim a task, add progress comments and submit a terminal result. The phone, dashboard and watch read the same `tasks` and `task_events` rows.
+
+This portal is a queue. A page visit or login does not wake the Muse cloud agent. Muse must have a persistent goal or scheduled instruction in its own environment that opens this URL, signs in, checks for a task, performs it and submits the result. A five-minute browser timer is a useful demo mechanism, but it is not a guaranteed cloud cron. If Muse closes the session, the queue remains safe and the next visit can claim it. Do not give an agent the worker service key or a Supabase admin token.
+
 ## Set up a fresh clone
 
 1. Install Python 3.11+, uv, Git and curl. Use a dedicated Supabase project. Follow [database setup](supabase/SETUP.md) to apply the SQL and run `python3 scripts/configure.py`. This writes the worker and watch settings locally. The watch needs a hosted HTTPS endpoint.

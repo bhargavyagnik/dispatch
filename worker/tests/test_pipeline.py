@@ -170,6 +170,15 @@ def test_remote(tmp_path, monkeypatch, kind):
         assert db.row["summary"] == "Dispatched to Muse"
 
 
+def test_portal_task_waits_for_agent(tmp_path):
+    db = DB()
+    portal = dict(agent, kind="portal", secret_names=[])
+    asyncio.run(process(db, task, [portal], False, tmp_path))
+    assert db.row["status"] == "waiting_agent"
+    assert any("Waiting for Muse" in event for event in db.events)
+    assert "summary" not in db.row
+
+
 def test_formats():
     assert parse_output('{"result":"ok"}', "claude_json") == "ok"
     assert (

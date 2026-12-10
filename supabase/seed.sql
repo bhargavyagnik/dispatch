@@ -2,8 +2,8 @@
 insert into public.agents(slug,display_name,color,kind,argv_template,aliases,secret_names,output_parser,sort,auth_probe) values
 ('claude','Claude','#FF996F','cli','["claude","-p","--output-format","json","--permission-mode","acceptEdits","--allowedTools","Read,Edit,Write,Bash(python3 -m unittest:*)","--","{prompt}"]','{"claude","clawed","cloud code","claude code"}','{}','claude_json',10,'{auth,status}'),
 ('codex','Codex','#6BCEFF','cli','["codex","exec","--sandbox","workspace-write","--json","--","{prompt}"]','{"codex","code x","codecs"}','{}','jsonl_last',20,'{login,status}'),
-('muse','Muse','#BC9BFF','http','[]','{"muse","muse code","mews","news"}','{MUSE_URL,MUSE_TOKEN}','raw',30,null),
-('grok','Grok','#EAC966','http','[]','{"grok","grok build","grock","groc","grok cloud"}','{GROK_URL,GROK_TOKEN}','raw',40,null),
+('muse','Muse','#BC9BFF','portal','[]','{"muse","muse code","mews","news"}','{}','raw',30,null),
+('grok','Grok','#EAC966','portal','[]','{"grok","grok build","grock","groc","grok cloud"}','{}','raw',40,null),
 ('webhook','Webhook','#58D7B6','webhook','[]','{"webhook","web hook"}','{WEBHOOK_URL}','raw',50,null),
 ('mock','Mock','#A8B5C8','mock','[]','{mock}','{}','raw',60,null)
 on conflict(slug) do nothing;

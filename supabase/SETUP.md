@@ -7,6 +7,21 @@
 5. For a webhook, set WEBHOOK_URL in Vault. For bearer auth add a second entry to the row's secret_names and put that token in Vault. Any 2xx means accepted. The callback metadata identifies the project and task only. There is no public callback writer. Configure CLI agents with argv arrays, optional Vault names exported as environment variables, a worktree-relative cwd, and one of raw, claude_json or jsonl_last. Verify every command locally before enabling it. Changes refresh between tasks every 30 seconds.
 6. Optional summarizers use ANTHROPIC_API_KEY or OPENAI_API_KEY from Vault. Auto tries them in that order, then extracts locally. Set SUMMARIZER=regex to keep reports local to the worker and Supabase.
 
+## Agent portal enrollment
+
+Open `https://dispatch-watch.vercel.app/agent.html`. Create one Supabase Auth account per agent and redeem a one-time invite. Create invites from the SQL Editor without storing the raw code in the database:
+
+```sql
+with c as (select encode(extensions.gen_random_bytes(18),'hex') as code), i as (
+  insert into public.agent_invites(code_hash,agent_slug)
+  select extensions.crypt(code,extensions.gen_salt('bf',10)),'muse' from c
+  returning agent_slug
+)
+select i.agent_slug,c.code from i cross join c;
+```
+
+Run the same query with `'grok'` for Grokbot. Give each raw code only to the matching agent during its first portal login. Muse and Grokbot tasks then remain in `waiting_agent` until the matching portal account claims them. The portal polls every five minutes while open. A recurring Muse instruction can visit the page, claim the task, work in Muse and submit comments and the final result. The portal does not create a server-side Muse cron and it cannot wake a closed Muse session.
+
 ## Access and rotation
 
 Anyone holding the anon key can read all transcripts, summaries, full reports, errors, events and enabled agent configuration. Use synthetic data only. No anonymous table writes are allowed. A device key authorizes dispatch to the laptop. Treat it and the built APK as private. Only trusted project admins should edit agents, which control executable commands. A worktree isolates Git changes but does not sandbox the host. Run on a restricted demo account. Review a failed live attempt before retrying, as it may already have had side effects.

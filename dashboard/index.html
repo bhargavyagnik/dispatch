@@ -357,7 +357,8 @@
         color: var(--lime);
         background: #263820;
       }
-      .running {
+      .running,
+      .waiting_agent {
         color: #8edaff;
         background: #1c333f;
       }
@@ -926,7 +927,7 @@
           (t) =>
             filter === "all" ||
             (filter === "active"
-              ? ["queued", "running"].includes(t.status)
+              ? ["queued", "running", "waiting_agent"].includes(t.status)
               : t.status === filter),
         );
         text("count", tasks.length);

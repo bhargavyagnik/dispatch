@@ -106,10 +106,17 @@ async def preflight(db, agents, fallback):
         status = "DISABLED" if not a["enabled"] else "LIVE"
         if a["enabled"]:
             try:
-                keys = await credentials(db, a)
+                if kind == "portal":
+                    target = "agent.html"
+                    status = "PORTAL"
+                    keys = {}
+                else:
+                    keys = await credentials(db, a)
                 if len(keys) != len(a["secret_names"]):
                     raise ValueError("missing credentials")
-                if kind == "cli":
+                if kind == "portal":
+                    pass
+                elif kind == "cli":
                     target = a["argv_template"][0]
                     version = (
                         await asyncio.to_thread(run_short, [target, "--version"])
@@ -121,7 +128,7 @@ async def preflight(db, agents, fallback):
                 else:
                     target = endpoint(keys[a["secret_names"][0]])
             except Exception:
-                status = "MOCK" if fallback else "DISABLED"
+                status = "PORTAL" if kind == "portal" else ("MOCK" if fallback else "DISABLED")
         names = (
             ", ".join(
                 n + (" ✓" if n in keys else " missing") for n in a["secret_names"]
@@ -209,6 +216,10 @@ async def execute(ctx, agents, fallback):
     ctx.sim = a["kind"] == "mock"
     await ctx.db.update(id, prompt=prompt, routed_agent=slug, simulated=ctx.sim)
     await ctx.emit("Routed to " + ctx.name)
+    if a["kind"] == "portal":
+        await ctx.db.update(id, status="waiting_agent")
+        await ctx.emit(f"Waiting for {ctx.name} to claim this task")
+        return None
     try:
         ctx.secrets = await credentials(ctx.db, a)
         missing = set(a["secret_names"]) - ctx.secrets.keys()
@@ -256,6 +267,8 @@ async def process(db, task, agents, fallback, outputs=ROOT / "worker/outputs"):
     ):
         try:
             values = await execute(ctx, agents, fallback)
+            if values is None:
+                return
         except Exception as exc:
             error = ctx.clean(str(exc) or type(exc).__name__)
             values = dict(
