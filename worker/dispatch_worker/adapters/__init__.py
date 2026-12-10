@@ -184,6 +184,7 @@ class CliAdapter(BaseAdapter):
             self.c.emit,
         )
         if result.ok:
+            self.c.raw_log = result.raw_output
             try:
                 result.raw_output = parse_output(
                     result.raw_output, agent_row["output_parser"]

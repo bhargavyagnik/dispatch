@@ -114,6 +114,8 @@ async def preflight(db, agents, fallback):
                     version = (
                         await asyncio.to_thread(run_short, [target, "--version"])
                     ).splitlines()[0][:50]
+                    if a.get("auth_probe") and not keys:
+                        await asyncio.to_thread(run_short, [target, *a["auth_probe"]])
                 elif kind == "mock":
                     status = "MOCK"
                 else:
@@ -129,7 +131,7 @@ async def preflight(db, agents, fallback):
         table.add_row(a["display_name"], kind, target, version, names, status)
     console.print(table)
     console.print(
-        "LIVE checks configuration and binary availability only. Authentication is tested on dispatch."
+        "LIVE checks configuration, binary versions and optional CLI login probes. Remote delivery is tested on dispatch."
     )
 
 
@@ -140,6 +142,7 @@ class Context:
         self.log = (ROOT / os.getenv("DEMO_LOG", "demo_logs/prod.log")).resolve()
         self.secrets = {}
         self.command = ""
+        self.raw_log = ""
         self.tail = deque(maxlen=9)
         self.start = time.monotonic()
         self.last = -1
@@ -264,7 +267,10 @@ async def process(db, task, agents, fallback, outputs=ROOT / "worker/outputs"):
             )
         try:
             outputs.mkdir(parents=True, exist_ok=True)
-            (outputs / (task["id"] + ".md")).write_text(values["full_report"] + "\n")
+            report = values["full_report"]
+            if ctx.raw_log and ctx.raw_log.strip() != report.strip():
+                report += "\n\n## CLI output\n\n" + ctx.clean(ctx.raw_log)
+            (outputs / (task["id"] + ".md")).write_text(report + "\n")
         except OSError:
             await ctx.emit("Could not write local report", level="warning")
         await ctx.emit(

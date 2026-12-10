@@ -13,6 +13,7 @@ create table if not exists public.agents (
  output_parser text not null default 'raw' check(output_parser in ('claude_json','jsonl_last','raw')),
  enabled boolean not null default true, sort int not null default 0
 );
+alter table public.agents add column if not exists auth_probe text[];
 create table if not exists public.devices (
  id uuid primary key default gen_random_uuid(), name text unique not null, key_hash text not null
 );
