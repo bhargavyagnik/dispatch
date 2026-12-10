@@ -1,7 +1,7 @@
 {
   "name": "Dispatch",
   "short_name": "Dispatch",
-  "start_url": "./",
+  "start_url": "/app",
   "display": "standalone",
   "background_color": "#101312",
   "theme_color": "#101312",
